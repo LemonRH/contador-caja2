@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contador de Caja ORFILA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 12px;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 10px 0 20px;
+      font-size: 22px;
+    }
+
+    /* CONTENEDOR GENERAL */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      padding: 8px;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card img {
+      width: 100%;
+      height: 45px;
+      object-fit: contain;
+    }
+
+    .card div {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .card input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+
+    .results {
+      max-width: 420px;
+      margin: 20px auto 0;
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      font-size: 16px;
+    }
+
+    .results div {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    .total { color: #2c7be5; }
+    .fondo { color: #00a854; }
+    .egreso { color: #f5222d; }
+
+    /* 📱 TABLET */
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* 📱 MÓVIL */
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .card img {
+        height: 40px;
+      }
+
+      .card div {
+        font-size: 11px;
+      }
+
+      .card input {
+        font-size: 18px;
+        padding: 10px;
+      }
+
+      .results {
+        font-size: 15px;
+        padding: 14px;
+      }
+    }
+
+    /* 📱 MÓVILES PEQUEÑOS (iPhone SE etc.) */
+    @media (max-width: 360px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>💰 Contador de Caja ORFILA</h1>
+
+<div class="grid" id="inputs"></div>
+
+<div class="results">
+  <div class="total"><strong>Total Caja:</strong> <span id="total">0€</span></div>
+  <div class="fondo"><strong>Fondo de Caja:</strong> <span id="fondo">0€</span></div>
+  <div class="egreso"><strong>Egreso:</strong> <span id="egreso">0€</span></div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+    
+      const denominaciones = [
+        { valor: 0.01, nombre: "1c", img: "https://contadordedinero.com/eur/0.01.png" },
+        { valor: 0.02, nombre: "2c", img: "https://contadordedinero.com/eur/0.02.png" },
+        { valor: 0.05, nombre: "5c", img: "https://contadordedinero.com/eur/0.05.png" },
+        { valor: 0.10, nombre: "10c", img: "https://contadordedinero.com/eur/0.10.png" },
+        { valor: 0.20, nombre: "20c", img: "https://contadordedinero.com/eur/0.20.png" },
+        { valor: 0.50, nombre: "50c", img: "https://contadordedinero.com/eur/0.50.png" },
+        { valor: 1, nombre: "1€", img: "https://contadordedinero.com/eur/1.png" },
+        { valor: 2, nombre: "2€", img: "https://contadordedinero.com/eur/2.jpg" },
+        { valor: 5, nombre: "5€", img: "https://contadordedinero.com/eur/5.png" },
+        { valor: 10, nombre: "10€", img: "https://contadordedinero.com/eur/10.png" },
+        { valor: 20, nombre: "20€", img: "https://contadordedinero.com/eur/20.jpg" },
+        { valor: 50, nombre: "50€", img: "https://contadordedinero.com/eur/50.png" },
+        { valor: 100, nombre: "100€", img: "https://contadordedinero.com/eur/100.jpg" }
+      ];
+    
+      const fondoBilletes = { 5: 15, 10: 10, 20: 8 };
+    
+      const container = document.getElementById("inputs");
+    
+      if (!container) {
+        console.error("No existe #inputs");
+        return;
+      }
+    
+      denominaciones.forEach((d, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+    
+        card.innerHTML = `
+          <img src="${d.img}" alt="${d.nombre}">
+          <div>${d.nombre}</div>
+          <input type="number"
+            min="0"
+            inputmode="numeric"
+            value="0"
+            data-valor="${d.valor}"
+            data-index="${index}">
+        `;
+    
+        container.appendChild(card);
+      });
+    
+      const inputs = () => document.querySelectorAll("input");
+    
+      container.addEventListener("input", calcular);
+    
+      container.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const current = e.target;
+          const index = parseInt(current.dataset.index);
+          const next = inputs()[index + 1];
+    
+          if (next) {
+            next.focus();
+            next.select();
+          }
+        }
+      });
+    
+      container.addEventListener("focusin", (e) => {
+        if (e.target.tagName === "INPUT") {
+          setTimeout(() => e.target.select(), 50);
+        }
+      });
+    
+      function calcular() {
+        let total = 0;
+        let fondo = 0;
+    
+        inputs().forEach(input => {
+          const valor = parseFloat(input.dataset.valor);
+          const cantidad = parseInt(input.value) || 0;
+    
+          total += valor * cantidad;
+    
+          if (valor < 5) {
+            fondo += valor * cantidad;
+          } else if (fondoBilletes[valor]) {
+            const limite = fondoBilletes[valor];
+            fondo += valor * Math.min(cantidad, limite);
+          }
+        });
+    
+        const egreso = total - fondo;
+    
+        document.getElementById("total").textContent = total.toFixed(2) + "€";
+        document.getElementById("fondo").textContent = fondo.toFixed(2) + "€";
+        document.getElementById("egreso").textContent = egreso.toFixed(2) + "€";
+      }
+    
+    });
+    </script>
+
+</body>
+</html>
